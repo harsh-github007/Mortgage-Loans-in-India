@@ -1,5 +1,7 @@
 # Mortgage Loans in India
 
+[![Tests](https://github.com/harsh-github007/Mortgage-Loans-in-India/actions/workflows/tests.yml/badge.svg)](https://github.com/harsh-github007/Mortgage-Loans-in-India/actions/workflows/tests.yml)
+
 A study of home loans in India, with a calculator that works through what a loan really costs.
 
 **Calculator:** https://harsh-github007.github.io/Mortgage-Loans-in-India/
@@ -8,7 +10,7 @@ A study of home loans in India, with a calculator that works through what a loan
 
 ![Home loan planning workspace](assets/screenshot.png)
 
-The responsive interface highlights monthly EMI, groups loan inputs clearly, and provides direct navigation to prepayment and rent-versus-buy scenarios. Warm ivory surfaces and blue chart accents distinguish principal from interest. Navigation respects reduced-motion preferences.
+**Method:** standard amortisation arithmetic for EMI, prepayment and repo-rate scenarios, FY 2026-27 tax rules for the old and new regimes, a rent-versus-invest wealth comparison, and permutation tests (with a multiple-comparison adjustment) on a 120-borrower survey.
 
 ## Key findings
 
