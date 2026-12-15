@@ -2,13 +2,24 @@
 
 [![Tests](https://github.com/harsh-github007/Mortgage-Loans-in-India/actions/workflows/tests.yml/badge.svg)](https://github.com/harsh-github007/Mortgage-Loans-in-India/actions/workflows/tests.yml)
 
-Compare home loan costs in rupees. Track housing credit in India. Test how a change in loan quality affects four bank portfolios.
+Compare home loan costs in rupees. Track housing credit in India. Compare seven banks and test losses on four home loan portfolios.
 
 [Project site](https://harsh-github007.github.io/Mortgage-Loans-in-India/) · [Data sources and checks](research/data-sources.md) · [Research paper](research/home-loans-in-india.pdf) · [Survey results](survey/results.md)
 
 ![Mortgage stress test with recovery assumptions and unrecovered balances](assets/stress-test.png)
 
-## Run the dashboard
+## Start here
+
+| Task | Select | Result |
+| --- | --- | --- |
+| Check a loan offer | **Loan planner** → **Overview** | Monthly payment, total interest and repayment schedule |
+| Check credit growth | **Market & bank health** → **Housing credit** | Reported growth and the effect of the 2023 bank merger |
+| Compare lenders | **Market & bank health** → **Bank health** | Two years of bank ratios and the gap to the seven-bank median |
+| Test a loss scenario | **Market & bank health** → **Mortgage stress test** | Unrecovered balances for four lenders under the same assumptions |
+
+The dashboard uses historical data. Each market view shows its reporting dates. Select **Export CSV** to save the results for the active view.
+
+## Run the dashboard locally
 
 Use Python 3 to serve the project directory. The browser loads two local data files over HTTP.
 
@@ -16,7 +27,7 @@ Use Python 3 to serve the project directory. The browser loads two local data fi
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the dashboard](http://127.0.0.1:8000/). Select **Market & bank health** for the data views. Select **Loan planner** for the calculators.
+Open [the loan planner](http://127.0.0.1:8000/#overview), [housing credit](http://127.0.0.1:8000/#market), [bank health](http://127.0.0.1:8000/#banks) or the [mortgage stress test](http://127.0.0.1:8000/#stress).
 
 The browser does all calculations. The dashboard does not send your loan details to a server. The project includes [Chart.js](assets/vendor/chart.js-LICENSE.md). No build step or API key is necessary.
 
@@ -24,8 +35,8 @@ The browser does all calculations. The dashboard does not send your loan details
 
 | View | Coverage | Use |
 | --- | --- | --- |
-| Housing credit | March 2013 to March 2026 | Compare annual changes in housing credit and priority sector housing. |
-| Monthly credit | July 2025 to May 2026 | Compare balances on consecutive reporting dates. |
+| Housing credit → March history | March 2013 to March 2026 | Compare housing balances for 14 March reporting dates. |
+| Housing credit → Monthly | July 2025 to May 2026 | Compare balances for 11 consecutive reporting months. |
 | Bank health | 31 March 2025 and 31 March 2026 | Compare each bank with its previous results and the seven-bank median. |
 | Mortgage stress test | Home loan balances on 31 March 2026 | Apply the same impairment and recovery assumptions to four portfolios. |
 
@@ -41,16 +52,26 @@ The [bank file](assets/banks.json) covers Axis Bank, Bank of Baroda, HDFC Bank, 
 - **Net NPA** measures net non-performing assets as a share of net advances.
 - **Capital adequacy** measures regulatory capital as a share of risk-weighted assets.
 
-Each bank has equal weight in the median. Changes in ratios use percentage points. A blank balance means the dataset has no separate figure. Do not treat it as zero.
+Each bank has equal weight in the median. Changes in ratios use percentage points. A dash in the table or a blank CSV field indicates a missing value. Do not treat it as zero.
+
+### Check a bank against its peers
+
+1. Open **Bank health**.
+2. Select **State Bank of India** under **Bank to inspect**.
+3. Select **Gross NPA**.
+4. Check **Peer comparison**. The March 2026 ratio is 1.49% for SBI. The median is 1.40%. The gap is 0.09 percentage points.
+5. Select **SBI disclosure** to check the bank's figures.
 
 ## Test a mortgage portfolio
 
 1. Open **Mortgage stress test**.
-2. Select SBI.
+2. Select **State Bank of India** under **Home loan portfolio**.
 3. Set **New impairment** to 50 basis points.
 4. Set **Amount recovered** to 60%.
-5. Select a cell to change both assumptions.
-6. Select **Export CSV** to save all scenarios. Filter the scenario column for `Selected` to compare the four banks.
+5. Check that **Unrecovered** shows ₹1,888.42 crore.
+6. Select a cell in the table to test another combination.
+7. Select **Export CSV** to save all scenarios.
+8. Filter the `Scenario` column for `Selected` to compare the four banks under the current assumptions.
 
 With the initial settings, 0.5% of SBI’s ₹9,44,210 crore portfolio becomes impaired. This gives ₹4,721.05 crore of new impairment. Recovery of 60% leaves **₹1,888.42 crore** unrecovered.
 
@@ -67,11 +88,14 @@ Only Axis Bank, Bank of Baroda, Punjab National Bank and SBI have separate home 
 
 ![Loan planner with a payment schedule and prepayment comparison](assets/screenshot.png)
 
-1. Enter the loan amount, annual interest rate and term.
-2. Select a calculator.
-3. Change one assumption at a time.
-4. Check the chart and table.
-5. Select **Export CSV** to save the results.
+1. Open **Loan planner**.
+2. Enter the loan amount, annual interest rate and term.
+3. Select a calculator.
+4. Change one assumption at a time.
+5. Check the results and the table.
+6. Select **Export CSV** to save the results.
+
+For **Rent or buy**, enter the home price and down payment. The calculator uses these values to set the loan amount.
 
 The default example uses ₹50 lakh at 7.55% for 20 years. The equated monthly instalment (EMI) is ₹40,433.
 
