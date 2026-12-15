@@ -115,6 +115,12 @@ The loan model uses a monthly reducing balance. It rounds the displayed results.
 
 The tax example assumes a self-occupied home and ordinary salary up to ₹50 lakh. Check eligibility in the [Income-tax Act as amended in 2026](https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf) and the [budget memorandum](https://www.indiabudget.gov.in/doc/memo.pdf#page=9).
 
+## Supply payment events
+
+When you call [`schedule`](assets/loan.js), give each event a whole month from 1 to 1,200. Enter the annual rate as a percentage. For example, use `8.5` for 8.5%.
+
+The model applies a rate reset before the instalment and adds all extra payments for that month after the instalment. It rejects negative amounts and different rates for the same month. A repeated copy of the same rate has no additional effect. A valid event after the loan closes has no effect.
+
 ## Verify the calculations
 
 Use Node.js 22 to run the same command as the test workflow.
