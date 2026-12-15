@@ -5,7 +5,7 @@ import { targetPayment, rateSensitivity } from './strategies.js';
 const money=n=>Number(n.toFixed(2));
 const time=n=>n===0?'0 months':monthsLabel(n);
 const pct=n=>+n.toFixed(2)+'%';
-const prepDefaults=months=>({lump:500000,lumpMonth:Math.min(36,Math.floor(months/2))});
+const prepDefaults=months=>({lump:500000,lumpMonth:Math.max(1,Math.min(36,Math.floor(months/2)))});
 
 export function repaymentFields(page,months,P) {
   const {lump,lumpMonth}=prepDefaults(months);

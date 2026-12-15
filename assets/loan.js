@@ -42,9 +42,30 @@ export function schedule(P, annualRate, months, opts = {}) {
       !Number.isFinite(extraMonthly) || extraMonthly < 0 || !['tenure', 'emi'].includes(mode)) {
     throw new RangeError('Check the amount, rate, term, extra payment and repayment mode.');
   }
+  // Validate events before simulation, even if the loan may close early.
+  // A rate reset can extend the term beyond the original maturity.
+  const validMonth = m => Number.isInteger(m) && m > 0 && m <= MAX_MONTHS;
   const prepay = new Map();
-  for (const p of prepayments) if (p.amount > 0) prepay.set(p.month, (prepay.get(p.month) || 0) + p.amount);
-  const rates = new Map(rateChanges.map(c => [c.month, c.rate]));
+  for (const p of prepayments) {
+    // The target-payment calculator represents "no lump sum" as (0, 0).
+    if (p?.amount === 0 && p.month === 0) continue;
+    if (!validMonth(p?.month) || !Number.isFinite(p.amount) || p.amount < 0) {
+      throw new RangeError('Use a valid month and a nonnegative prepayment.');
+    }
+    const sum = (prepay.get(p.month) || 0) + p.amount;
+    if (!Number.isFinite(sum)) throw new RangeError('The prepayment total is too large.');
+    prepay.set(p.month, sum);
+  }
+  const rates = new Map();
+  for (const c of rateChanges) {
+    if (!validMonth(c?.month) || !Number.isFinite(c.rate) || c.rate < 0) {
+      throw new RangeError('Use a valid month and a nonnegative reset rate.');
+    }
+    if (rates.has(c.month) && rates.get(c.month) !== c.rate) {
+      throw new RangeError('Conflicting reset rates in the same month.');
+    }
+    rates.set(c.month, c.rate);
+  }
   let rate = annualRate, bal = P, pay = emi(P, annualRate, months);
   let scheduledEnd = months;
   const rows = [];
@@ -52,7 +73,6 @@ export function schedule(P, annualRate, months, opts = {}) {
     let recastReason = null;
     if (rates.has(m) && rates.get(m) !== rate) {
       rate = rates.get(m);
-      if (!Number.isFinite(rate) || rate < 0) throw new RangeError('Invalid reset rate.');
       if (mode === 'tenure') {
         if (pay <= bal * rate / 1200) recastReason = 'interest';
         else if (monthsToRepay(bal, rate, pay + extraMonthly) > MAX_MONTHS - m + 1) recastReason = 'limit';
