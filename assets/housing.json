@@ -1,0 +1,193 @@
+{
+  "unit": "₹ crore",
+  "measure": "Outstanding bank credit, housing including priority sector housing",
+  "sources": [
+    {
+      "title": "RBI Table 46 · 18 Sep 2020",
+      "url": "https://www.rbi.org.in/scripts/PublicationsView.aspx?id=19779",
+      "rows": "4, 4.2, 5.3"
+    },
+    {
+      "title": "RBI Table 45 · 29 Aug 2025",
+      "url": "https://www.rbi.org.in/scripts/PublicationsView.aspx?id=23219",
+      "rows": "4, 4.2, 5.4"
+    },
+    {
+      "title": "RBI Table 168 · 31 Jul 2026",
+      "url": "https://www.rbi.org.in/scripts/PublicationsView.aspx?id=23993",
+      "rows": "4, 4.2, 5.4"
+    }
+  ],
+  "observations": [
+    {
+      "date": "2013-03",
+      "housing": 456665,
+      "personal": 897584,
+      "priority": 267203,
+      "source": 0
+    },
+    {
+      "date": "2014-03",
+      "housing": 538610,
+      "personal": 1009689,
+      "priority": 302007,
+      "source": 0
+    },
+    {
+      "date": "2015-03",
+      "housing": 628535,
+      "personal": 1166348,
+      "priority": 322386,
+      "source": 0
+    },
+    {
+      "date": "2016-03",
+      "housing": 746780,
+      "personal": 1392216,
+      "priority": 342276,
+      "source": 0
+    },
+    {
+      "date": "2017-03",
+      "housing": 860086,
+      "personal": 1620034,
+      "priority": 368344,
+      "source": 0
+    },
+    {
+      "date": "2018-03",
+      "housing": 974565,
+      "personal": 1908469,
+      "priority": 375587,
+      "source": 0
+    },
+    {
+      "date": "2019-03",
+      "housing": 1160111,
+      "personal": 2220731,
+      "priority": 432703,
+      "source": 0
+    },
+    {
+      "date": "2020-03",
+      "housing": 1338964,
+      "personal": 2553652,
+      "priority": 449945,
+      "source": 0
+    },
+    {
+      "date": "2021-03",
+      "housing": 1492302,
+      "personal": 3009013,
+      "priority": 578081,
+      "source": 1
+    },
+    {
+      "date": "2022-03",
+      "housing": 1738473,
+      "personal": 3466075,
+      "priority": 617927,
+      "source": 1
+    },
+    {
+      "date": "2023-03",
+      "housing": 1991164,
+      "personal": 4182767,
+      "priority": 622889,
+      "source": 1
+    },
+    {
+      "date": "2024-03",
+      "housing": 2718715,
+      "personal": 5331290,
+      "priority": 755222,
+      "source": 1,
+      "housingExMerger": 2331935
+    },
+    {
+      "date": "2025-03",
+      "housing": 3010477,
+      "personal": 5952299,
+      "priority": 746651,
+      "source": 1,
+      "housingExMerger": 2689068
+    },
+    {
+      "date": "2025-07-25",
+      "housing": 3081152,
+      "personal": 6180072,
+      "priority": 940428,
+      "source": 2
+    },
+    {
+      "date": "2025-08-22",
+      "housing": 3108790,
+      "personal": 6232566,
+      "priority": 945763,
+      "source": 2
+    },
+    {
+      "date": "2025-09-19",
+      "housing": 3132868,
+      "personal": 6273708,
+      "priority": 974644,
+      "source": 2
+    },
+    {
+      "date": "2025-10-31",
+      "housing": 3187475,
+      "personal": 6455946,
+      "priority": 997896,
+      "source": 2
+    },
+    {
+      "date": "2025-11-28",
+      "housing": 3195341,
+      "personal": 6486418,
+      "priority": 992100,
+      "source": 2
+    },
+    {
+      "date": "2025-12-31",
+      "housing": 3256397,
+      "personal": 6664044,
+      "priority": 1028285,
+      "source": 2
+    },
+    {
+      "date": "2026-01-31",
+      "housing": 3278420,
+      "personal": 6723042,
+      "priority": 1030805,
+      "source": 2
+    },
+    {
+      "date": "2026-02-28",
+      "housing": 3305691,
+      "personal": 6796850,
+      "priority": 1033416,
+      "source": 2
+    },
+    {
+      "date": "2026-03-31",
+      "housing": 3355963,
+      "personal": 6939750,
+      "priority": 1043836,
+      "source": 2
+    },
+    {
+      "date": "2026-04-30",
+      "housing": 3351752,
+      "personal": 6960422,
+      "priority": 1041436,
+      "source": 2
+    },
+    {
+      "date": "2026-05-31",
+      "housing": 3369034,
+      "personal": 7015041,
+      "priority": 1042877,
+      "source": 2
+    }
+  ]
+}

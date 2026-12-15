@@ -2,62 +2,122 @@
 
 [![Tests](https://github.com/harsh-github007/Mortgage-Loans-in-India/actions/workflows/tests.yml/badge.svg)](https://github.com/harsh-github007/Mortgage-Loans-in-India/actions/workflows/tests.yml)
 
-A study of home loans in India, with a calculator that works through what a loan really costs.
+Compare home loan costs in rupees. Track housing credit in India. Test how a change in loan quality affects four bank portfolios.
 
-**Calculator:** https://harsh-github007.github.io/Mortgage-Loans-in-India/
-**Research paper:** [A Study on Home Loans with Special Reference to Mortgage Loans in India: Before, During and After COVID-19](research/home-loans-in-india.pdf), written in the Springer Nature journal article format ([LaTeX source](research/home-loans-in-india.tex))
+[Project site](https://harsh-github007.github.io/Mortgage-Loans-in-India/) · [Data sources and checks](research/data-sources.md) · [Research paper](research/home-loans-in-india.pdf) · [Survey results](survey/results.md)
 
+![Mortgage stress test with recovery assumptions and unrecovered balances](assets/stress-test.png)
 
-![Home loan planning workspace](assets/screenshot.png)
+## Run the dashboard
 
-**Method:** standard amortisation arithmetic for EMI, prepayment and repo-rate scenarios, FY 2026-27 tax rules for the old and new regimes, a rent-versus-invest wealth comparison, and permutation tests (with a multiple-comparison adjustment) on a 120-borrower survey.
+Use Python 3 to serve the project directory. The browser loads two local data files over HTTP.
 
-## Key findings
-
-- **Interest nearly doubles the cost.** On a ₹50 lakh, 20-year loan at 7.55%, interest adds up to ₹47 lakh, 94% of the amount borrowed. In year 1, 77% of the payments go to interest.
-- **The lender matters.** Starting rates in September 2026 run from 7.20% to 8.35%, 2 to 3 points above the RBI's 5.25% repo rate. That spread is worth ₹8.5 lakh over a ₹50 lakh loan.
-- **Prepay early.** ₹5 lakh prepaid in year 3 saves ₹10.9 lakh of interest and 3 years 3 months; the same amount in year 15 saves ₹1.9 lakh.
-- **The tax break rarely decides the regime now.** At every salary tested, from ₹10 lakh to ₹50 lakh, the new tax regime beats the old regime with home-loan deductions.
-- **Buying beats renting only if prices rise fast.** For a ₹75 lakh home renting at ₹22,000 a month, buying wins over 15 years only if prices rise more than about 7% a year.
-- **Borrowers complain about the process, not the price.** In a survey of 120 borrowers, 88% found getting a loan time-consuming but 82% thought their rate fair, and lenders differed most on processing time.
-
-## The calculator
-
-A single page that runs in the browser, for any device:
-- **Your loan:** EMI, total interest, and where each year's payments go, with a year-by-year table.
-- **Prepaying:** a one-time or monthly prepayment, keeping either the EMI or the end date.
-- **Repo-rate changes:** what a rise or cut does to a floating-rate loan.
-- **Tax, FY 2026-27:** tax under the old regime with and without the loan, against the new regime.
-- **Rent or buy:** wealth after a chosen number of years from buying versus renting and investing the difference.
-- **Current rates:** starting rates at nine lenders in September 2026, with the spread over the repo rate.
-
-The arithmetic is in [`assets/loan.js`](assets/loan.js), kept separate from the page so it can be tested.
-
-## The survey
-
-120 home-loan borrowers, 30 each at SBI, ICICI Bank, HDFC and non-bank lenders, answered 11 questions on who they are, how they chose their lender and how the loan process went. The counts are in [`survey/survey_counts.csv`](survey/survey_counts.csv), and [`survey/analyze.py`](survey/analyze.py) tests each question for differences between lenders, with permutation tests suited to the small groups and an adjustment for testing 11 questions. The results are in [`survey/results.md`](survey/results.md).
-
-![Survey answers by lender](survey/figures/by_lender.png)
-
-## Running it
-
-```bash
-python -m http.server 8000        # then open http://localhost:8000
-npm test                          # 13 tests of the loan and tax arithmetic (Node 18+)
-python survey/analyze.py          # re-run the survey analysis (pandas, numpy, matplotlib)
-cd research && latexmk -pdf home-loans-in-india.tex   # rebuild the paper (TeX Live)
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-The site is static HTML, CSS and JavaScript with no build step, and [Chart.js](https://www.chartjs.org/) is included in `assets/vendor/`. GitHub Pages publishes it from the `main` branch on every push.
+Open [the dashboard](http://127.0.0.1:8000/). Select **Market & bank health** for the data views. Select **Loan planner** for the calculators.
 
-## Project layout
+The browser does all calculations. The dashboard does not send your loan details to a server. The project includes [Chart.js](assets/vendor/chart.js-LICENSE.md). No build step or API key is necessary.
 
+## Check the market data
+
+| View | Coverage | Use |
+| --- | --- | --- |
+| Housing credit | March 2013 to March 2026 | Compare annual changes in housing credit and priority sector housing. |
+| Monthly credit | July 2025 to May 2026 | Compare balances on consecutive reporting dates. |
+| Bank health | 31 March 2025 and 31 March 2026 | Compare each bank with its previous results and the seven-bank median. |
+| Mortgage stress test | Home loan balances on 31 March 2026 | Apply the same impairment and recovery assumptions to four portfolios. |
+
+The [housing file](assets/housing.json) contains 24 reporting dates. March 2026 occurs in both views. The Reserve Bank of India (RBI) reports outstanding balances for selected banks. The series excludes independent housing finance companies. Priority sector housing forms part of the housing total.
+
+**Why did credit rise sharply in 2024?** Reported housing credit grew by 36.54% in the year to March 2024. Growth was 17.11% after adjustment for a bank merger. [RBI Table 45](https://www.rbi.org.in/scripts/PublicationsView.aspx?id=23219) gives both sets of balances.
+
+**Does a bank’s overall ratio describe its mortgages?** In March 2026, State Bank of India (SBI) reported gross non-performing assets of 1.49% across all advances. Its home loan ratio was 0.60%. See the [bank results](https://sbi.bank.in/documents/17836/53469043/SBI%2BPress%2BRelease%2BQ4FY26.pdf#page=2) and the [home loan disclosure](https://sbi.bank.in/documents/17836/53469043/SBI%2BAnalyst%2BPresentation%2BQ4FY26.pdf/42112857-ac47-31a1-4d7d-4eb4f74d9598?t=1778230228279#page=10).
+
+The [bank file](assets/banks.json) covers Axis Bank, Bank of Baroda, HDFC Bank, ICICI Bank, Kotak Mahindra Bank, Punjab National Bank and SBI. The comparison uses standalone results.
+
+- **Gross NPA** measures gross non-performing assets as a share of gross advances.
+- **Net NPA** measures net non-performing assets as a share of net advances.
+- **Capital adequacy** measures regulatory capital as a share of risk-weighted assets.
+
+Each bank has equal weight in the median. Changes in ratios use percentage points. A blank balance means the dataset has no separate figure. Do not treat it as zero.
+
+## Test a mortgage portfolio
+
+1. Open **Mortgage stress test**.
+2. Select SBI.
+3. Set **New impairment** to 50 basis points.
+4. Set **Amount recovered** to 60%.
+5. Select a cell to change both assumptions.
+6. Select **Export CSV** to save all scenarios. Filter the scenario column for `Selected` to compare the four banks.
+
+With the initial settings, 0.5% of SBI’s ₹9,44,210 crore portfolio becomes impaired. This gives ₹4,721.05 crore of new impairment. Recovery of 60% leaves **₹1,888.42 crore** unrecovered.
+
+```text
+New impairment = home loan balance × shock in basis points / 10,000
+Unrecovered amount = new impairment × (1 − recovery percentage / 100)
 ```
-index.html, assets/          the calculator
-assets/loan.js               EMI, schedules, prepayment, rate changes, tax, rent vs buy
-tests/loan.test.mjs          tests for loan.js
-research/                    the research paper (Springer Nature LaTeX source and PDF) and its chart
-survey/                      survey counts, analysis script, results and chart
+
+This example holds balances constant. It excludes provisions, taxes and recovery delays. It does not forecast defaults or a change in regulatory capital.
+
+Only Axis Bank, Bank of Baroda, Punjab National Bank and SBI have separate home loan balances in this dataset. The banks classify loans differently. Do not add these balances to estimate market size.
+
+## Compare loan choices
+
+![Loan planner with a payment schedule and prepayment comparison](assets/screenshot.png)
+
+1. Enter the loan amount, annual interest rate and term.
+2. Select a calculator.
+3. Change one assumption at a time.
+4. Check the chart and table.
+5. Select **Export CSV** to save the results.
+
+The default example uses ₹50 lakh at 7.55% for 20 years. The equated monthly instalment (EMI) is ₹40,433.
+
+| Calculator | What to check |
+| --- | --- |
+| Overview | Check interest and principal by year. Select **Monthly** for individual payments. |
+| Prepayment | Pay ₹5 lakh after payment 36. Keep the EMI to save about ₹10.90 lakh and 39 months. |
+| Rate changes | Change the rate after a selected payment. Compare a fixed payment with a fixed end date. |
+| Refinance | Compare payment savings, transfer fees and the balance due at exit. |
+| Affordability | Set an income limit for all instalments. Test the effect of a higher rate. |
+| Rent or buy | Compare home equity with the renter’s investment balance. Find the home price growth that gives equal wealth. |
+| Income tax | Compare the two tax regimes for an eligible salaried resident in 2026–27. |
+
+**Refinance example.** After 36 payments, change the rate to 6.90%. Keep the original end date. Use ₹30,000 in fees and a 6% annual discount rate. The transfer breaks even in month 13. The net saving at month 60 is ₹91,361. The comparison includes the difference in balances at exit.
+
+The loan model uses a monthly reducing balance. It rounds the displayed results. The nine lender rates come from the September 2026 study. Check the rate, fees and reset terms in your own offer.
+
+The tax example assumes a self-occupied home and ordinary salary up to ₹50 lakh. Check eligibility in the [Income-tax Act as amended in 2026](https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf) and the [budget memorandum](https://www.indiabudget.gov.in/doc/memo.pdf#page=9).
+
+## Verify the calculations
+
+Use Node.js 22 to run the same command as the test workflow.
+
+```sh
+npm test
 ```
 
-For information only, not financial or tax advice.
+The tests check amortisation, early payments, rate resets, transfer costs, affordability, rent, tax, data coverage and stress scenarios. The data tests check stored values and source references. They do not download new disclosures.
+
+Use the [source notes](research/data-sources.md) to update the historical data. Check the reporting dates before you compare periods.
+
+## Reproduce the study
+
+The [Springer Nature paper](research/home-loans-in-india.pdf) uses a convenience sample of 120 borrowers. Each of four lender groups has 30 responses. The [survey analysis](survey/results.md) uses permutation tests for 11 questions. Two differences remain significant after the Holm adjustment. The sample cannot represent all Indian borrowers.
+
+To repeat the [survey analysis](survey/analyze.py), use Python with NumPy, pandas and Matplotlib.
+
+```sh
+python3 survey/analyze.py
+```
+
+To build the [paper](research/home-loans-in-india.tex), use TeX Live and latexmk.
+
+```sh
+cd research
+latexmk -pdf home-loans-in-india.tex
+```
+
+Use these estimates for analysis. Confirm loan and tax decisions with a qualified adviser.

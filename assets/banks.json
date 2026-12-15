@@ -1,0 +1,166 @@
+{
+  "asOf": "2026-03-31",
+  "scope": "Standalone banks at 31 March. Each bank's GNPA, NNPA and CRAR cover the bank as a whole. Housing GNPA covers home loans only. These ratios do not predict an individual borrower's default or approval odds.",
+  "units": "GNPA, NNPA and CRAR are percentages. Housing balances are in INR crore. A null balance means no separate home loan figure was used.",
+  "definitions": {
+    "gnpa": "Gross non-performing assets divided by gross advances.",
+    "nnpa": "Net non-performing assets divided by net advances.",
+    "crar": "Total regulatory capital divided by risk-weighted assets under Basel III.",
+    "housingCrore": "Home or housing loans outstanding under each bank's own retail classification. Coverage can differ. Do not add these balances to estimate market size."
+  },
+  "sector": {
+    "asOf": "2026-03-31",
+    "housingGnpa": 0.8,
+    "publicHousingGnpa": 0.7,
+    "privateHousingGnpa": 0.8,
+    "foreignHousingGnpa": 0.8,
+    "personalGnpa": 1.0,
+    "allGnpa": 1.8,
+    "source": "https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1325",
+    "chart": "https://www.rbi.org.in/scripts/images/C2Financial_300626_27.jpg",
+    "scope": "Domestic operations of public sector, private sector, foreign and small finance banks. The RBI used provisional data available on 11 June 2026. See the June 2026 Financial Stability Report, Chapter II, paragraph 2.6 and Chart 2.3(a–b)."
+  },
+  "banks": [
+    {
+      "id": "AXIS",
+      "name": "Axis Bank",
+      "gnpa": 1.23,
+      "nnpa": 0.37,
+      "crar": 16.42,
+      "previous": {
+        "asOf": "2025-03-31",
+        "gnpa": 1.28,
+        "nnpa": 0.33,
+        "crar": 17.07
+      },
+      "housingCrore": 173580,
+      "housingScope": "Retail home loans. The bank lists loans against property separately.",
+      "source": "https://www.axis.bank.in/quarterly-results/2025-2026/q4/index.html",
+      "pages": "Key Metrics for Q4FY26 and footnote 9",
+      "housingSource": "https://www.axis.bank.in/docs/default-source/shareholders/financial-results-and-other-information/investor-presentations/2025---2026/investor-presentation-for-the-quarter-ended-31st-march-2026.pdf#page=25",
+      "housingPages": "Investor presentation, p. 25, Retail loan portfolio",
+      "notes": "Capital includes FY26 profit after tax and deducts the proposed dividend."
+    },
+    {
+      "id": "BOB",
+      "name": "Bank of Baroda",
+      "gnpa": 1.89,
+      "nnpa": 0.45,
+      "crar": 15.82,
+      "previous": {
+        "asOf": "2025-03-31",
+        "gnpa": 2.26,
+        "nnpa": 0.58,
+        "crar": 17.19
+      },
+      "housingCrore": 150305,
+      "housingScope": "Domestic home loans excluding purchased pools.",
+      "source": "https://bankofbaroda.bank.in/-/media/Project/BOB/CountryWebsites/India/pdfs2/2026/26-05/Press-Release#page=4",
+      "pages": "Press release, pp. 2–4, Capital Adequacy and Key Ratios",
+      "notes": "The bank reports other mortgage loans separately. The housing NPA ratio also excludes purchased pools.",
+      "housingGnpa": 1.06,
+      "housingSource": "https://nsearchives.nseindia.com/corporate/BANKBARODA_08052026164019_presentationfinal.pdf#page=14",
+      "housingGnpaSource": "https://nsearchives.nseindia.com/corporate/BANKBARODA_08052026164019_presentationfinal.pdf#page=24",
+      "housingPages": "NSE filing, p. 14, Home Loans"
+    },
+    {
+      "id": "HDFC",
+      "name": "HDFC Bank",
+      "gnpa": 1.15,
+      "nnpa": 0.38,
+      "crar": 19.71,
+      "previous": {
+        "asOf": "2025-03-31",
+        "gnpa": 1.33,
+        "nnpa": 0.43,
+        "crar": 19.55
+      },
+      "housingCrore": null,
+      "housingScope": null,
+      "source": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/about-us/stakeholders-information/disclosures/other-stock-exchange-disclosure/2026/apr/18/financial-results.pdf#page=4",
+      "pages": "Standalone results, p. 4, item 17 (ii) and (iv)",
+      "notes": "The gross NPA ratio includes agricultural advances. The audited table gives capital ratios to two decimal places."
+    },
+    {
+      "id": "ICICI",
+      "name": "ICICI Bank",
+      "gnpa": 1.4,
+      "nnpa": 0.33,
+      "crar": 17.18,
+      "previous": {
+        "asOf": "2025-03-31",
+        "gnpa": 1.67,
+        "nnpa": 0.39,
+        "crar": 16.55,
+        "source": "https://www.icici.bank.in/about-us/article/performance-review-quarter-ended-march-31-2025",
+        "pages": "FY25 performance review, Asset quality and Capital adequacy"
+      },
+      "housingCrore": null,
+      "housingScope": null,
+      "source": "https://www.icici.bank.in/about-us/news-room/2026/performance-review-quarter-ended-march-31-2026",
+      "pages": "FY26 performance review, Asset quality and Capital adequacy",
+      "notes": "Both capital ratios account for the proposed dividend."
+    },
+    {
+      "id": "KOTAK",
+      "name": "Kotak Mahindra Bank",
+      "gnpa": 1.2,
+      "nnpa": 0.25,
+      "crar": 22.4,
+      "previous": {
+        "asOf": "2025-03-31",
+        "gnpa": 1.42,
+        "nnpa": 0.31,
+        "crar": 22.25
+      },
+      "housingCrore": null,
+      "housingScope": null,
+      "source": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/Financial-Result/QuarterlyReport/FY-2026/q4/press-table/Q4FY26_Press-Table.pdf#page=8",
+      "pages": "Standalone results, p. 8, item 17 (ii) and (iv)",
+      "notes": "The investor presentation combines home loans and loans against property. This mixed balance is excluded.",
+      "housingSource": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/governance/governance-sebi-tab/2026/fy26-audited-financial-results-earnings-call/investor-presentation-0205-2026signed.pdf#page=13",
+      "housingPages": "Investor presentation, p. 13, Home Loans & LAP"
+    },
+    {
+      "id": "PNB",
+      "name": "Punjab National Bank",
+      "gnpa": 2.95,
+      "nnpa": 0.29,
+      "crar": 17.74,
+      "previous": {
+        "asOf": "2025-03-31",
+        "gnpa": 3.95,
+        "nnpa": 0.4,
+        "crar": 17.01
+      },
+      "housingCrore": 129832,
+      "housingScope": "Housing loans within core retail credit.",
+      "source": "https://pnb.bank.in/downloadprocess.aspx?fid=OqZ9sWrUXV+hK1ZiLmk+1Q%3D%3D#page=2",
+      "pages": "Press release, pp. 2–3, Key Highlights and Advances",
+      "notes": "The housing balance is one component of core retail credit."
+    },
+    {
+      "id": "SBI",
+      "name": "State Bank of India",
+      "gnpa": 1.49,
+      "nnpa": 0.39,
+      "crar": 15.4,
+      "previous": {
+        "asOf": "2025-03-31",
+        "gnpa": 1.82,
+        "nnpa": 0.47,
+        "crar": 14.25
+      },
+      "housingCrore": 944210,
+      "housingScope": "Home loans within domestic retail personal advances.",
+      "housingGnpa": 0.6,
+      "housingPreviousGnpa": 0.72,
+      "housingSource": "https://sbi.bank.in/documents/17836/53469043/SBI%2BAnalyst%2BPresentation%2BQ4FY26.pdf/42112857-ac47-31a1-4d7d-4eb4f74d9598?t=1778230228279#page=10",
+      "housingPages": "FY26 analyst presentation, p. 10, Home Loans. FY26 annual report, p. 52, Home Loans, Asset Quality.",
+      "housingPreviousSource": "https://sbi.bank.in/documents/17836/58092042/Annual%2BReport%2BFY2026.pdf/0f165880-8752-4d67-6d87-422984f5cc3f?t=1778164340579#page=52",
+      "source": "https://sbi.bank.in/documents/17836/53469043/SBI%2BPress%2BRelease%2BQ4FY26.pdf#page=2",
+      "pages": "Press release, p. 2, Balance Sheet and Ratios",
+      "notes": "The home loan balance and housing GNPA cover domestic home loans. The bank's overall GNPA and NNPA cover all advances."
+    }
+  ]
+}

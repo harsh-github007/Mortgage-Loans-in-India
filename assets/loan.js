@@ -6,47 +6,85 @@ export function emi(P, annualRate, n) {
   if (P <= 0 || n <= 0) return 0;
   const r = annualRate / 1200;
   if (r === 0) return P / n;
-  const f = (1 + r) ** n;
-  return (P * r * f) / (f - 1);
+  // 1 − (1 + r)^−n, without cancellation when the quoted rate approaches zero.
+  return (P * r) / -Math.expm1(-n * Math.log1p(r));
 }
 
 /** Months needed to repay P at an annual rate with a fixed instalment, or Infinity if it never clears. */
 export function monthsToRepay(P, annualRate, instalment) {
   const r = annualRate / 1200;
   if (P <= 0) return 0;
-  if (r === 0) return Math.ceil(P / instalment);
   if (instalment <= P * r) return Infinity;
-  return Math.ceil(-Math.log(1 - (P * r) / instalment) / Math.log(1 + r));
+  const exact = r === 0 ? P / instalment :
+    -Math.log1p(-P * r / instalment) / Math.log1p(r);
+  // An inverse calculation can put an exact whole number one ulp above an
+  // integer. Compare the payment at that integer instead of rounding blindly.
+  const whole = Math.floor(exact);
+  return whole > 0 && emi(P, annualRate, whole) <= instalment ? whole : whole + 1;
 }
+
+export const MAX_MONTHS = 1200;
 
 /**
  * Month-by-month schedule.
  * opts.prepayments: [{month, amount}]  one-off part-payments, made after that month's instalment
  * opts.extraMonthly: extra paid every month on top of the EMI
  * opts.rateChanges:  [{month, rate}]   new annual rate from that month on (a repo-linked loan resetting)
- * opts.mode: 'tenure' (keep the EMI, finish sooner or later; what Indian lenders do by default) or 'emi' (keep the end date, change the EMI)
+ * opts.mode: 'tenure' (keep the EMI) or 'emi' (keep the end date).
+ * If a reset would prevent amortisation or run past MAX_MONTHS, we recast
+ * over the original remaining term. This guard is a modelling convention.
  */
 export function schedule(P, annualRate, months, opts = {}) {
   const { prepayments = [], extraMonthly = 0, rateChanges = [], mode = 'tenure' } = opts;
+  if (P === 0 || months === 0) return [];
+  if (!Number.isFinite(P) || P < 0 || !Number.isFinite(annualRate) || annualRate < 0 ||
+      !Number.isInteger(months) || months < 1 || months > MAX_MONTHS ||
+      !Number.isFinite(extraMonthly) || extraMonthly < 0 || !['tenure', 'emi'].includes(mode)) {
+    throw new RangeError('Check the amount, rate, term, extra payment and repayment mode.');
+  }
   const prepay = new Map();
   for (const p of prepayments) if (p.amount > 0) prepay.set(p.month, (prepay.get(p.month) || 0) + p.amount);
   const rates = new Map(rateChanges.map(c => [c.month, c.rate]));
   let rate = annualRate, bal = P, pay = emi(P, annualRate, months);
+  let scheduledEnd = months;
   const rows = [];
-  for (let m = 1; bal > 0.005 && m <= 1200; m++) {
-    if (rates.has(m)) {
+  for (let m = 1; bal > 0 && m <= MAX_MONTHS; m++) {
+    let recastReason = null;
+    if (rates.has(m) && rates.get(m) !== rate) {
       rate = rates.get(m);
-      if (mode === 'emi') pay = emi(bal, rate, Math.max(1, months - m + 1));
-      else if (pay <= bal * rate / 1200) pay = emi(bal, rate, Math.max(1, months - m + 1)); // EMI no longer covers interest: lender must raise it
+      if (!Number.isFinite(rate) || rate < 0) throw new RangeError('Invalid reset rate.');
+      if (mode === 'tenure') {
+        if (pay <= bal * rate / 1200) recastReason = 'interest';
+        else if (monthsToRepay(bal, rate, pay + extraMonthly) > MAX_MONTHS - m + 1) recastReason = 'limit';
+      }
+      if (mode === 'emi' || recastReason) {
+        scheduledEnd = Math.max(m, months);
+        pay = emi(bal, rate, scheduledEnd - m + 1);
+      } else scheduledEnd = null;
     }
     const interest = bal * rate / 1200;
-    let principal = Math.min(bal, pay - interest);
-    const extra = Math.min(bal - principal, extraMonthly + (prepay.get(m) || 0));
+    // For a known end date, the principal instalments form a geometric
+    // progression. This form avoids cancellation at high interest rates.
+    const due = scheduledEnd === null ? pay - interest :
+      pay * Math.exp(-(scheduledEnd - m + 1) * Math.log1p(rate / 1200));
+    let principal = m === scheduledEnd ? bal : Math.min(bal, due);
+    let extra = Math.min(bal - principal, extraMonthly + (prepay.get(m) || 0));
     const opening = bal;
-    bal = Math.max(0, bal - principal - extra);
-    rows.push({ month: m, rate, opening, emi: principal + interest, interest, principal, prepaid: extra, closing: bal });
-    if (mode === 'emi' && extra > 0 && bal > 0) pay = emi(bal, rate, Math.max(1, months - m));
+    bal -= principal + extra;
+    // Settle sub-paisa rounding in the last payment so total principal is conserved.
+    if (bal < 0.005) {
+      if (extra > 0) extra += bal;
+      else principal += bal;
+      bal = 0;
+    }
+    rows.push({ month: m, rate, opening, emi: principal + interest, interest, principal, prepaid: extra, closing: bal,
+      recast: recastReason !== null, recastReason });
+    if (extra > 0 && bal > 0) {
+      if (mode === 'emi') pay = emi(bal, rate, Math.max(1, months - m));
+      else scheduledEnd = null;
+    }
   }
+  if (bal > 0) throw new RangeError('Outstanding principal at the simulation limit.');
   return rows;
 }
 
@@ -75,6 +113,9 @@ const CESS = 0.04;
 const NEW_SLABS = [[400000, 0], [800000, 0.05], [1200000, 0.10], [1600000, 0.15], [2000000, 0.20], [2400000, 0.25], [Infinity, 0.30]];
 const OLD_SLABS = [[250000, 0], [500000, 0.05], [1000000, 0.20], [Infinity, 0.30]];
 
+// Ignore paise, then round the amount to the nearest ₹10, with ties up.
+const roundTax = amount => 10 * Math.floor((Math.floor(Math.max(0, amount)) + 5) / 10);
+
 function slabTax(income, slabs) {
   let tax = 0, lower = 0;
   for (const [upper, rate] of slabs) {
@@ -90,19 +131,19 @@ function slabTax(income, slabs) {
  * Old regime: ₹50,000 standard deduction, interest up to ₹2 lakh, principal within the ₹1.5 lakh 80C limit, rebate up to ₹5 lakh taxable.
  */
 export function taxNew(gross) {
-  const taxable = Math.max(0, gross - 75000);
+  const taxable = roundTax(gross - 75000);
   let tax = slabTax(taxable, NEW_SLABS);
   if (taxable <= 1200000) tax = 0;
   else tax = Math.min(tax, taxable - 1200000); // marginal relief just above the rebate limit
-  return Math.round(tax * (1 + CESS));
+  return roundTax(tax * (1 + CESS));
 }
 
 export function taxOld(gross, { interest = 0, principal = 0, other80C = 0, otherDeductions = 0 } = {}) {
   const ded80C = Math.min(150000, principal + other80C);
-  const taxable = Math.max(0, gross - 50000 - Math.min(200000, interest) - ded80C - otherDeductions);
+  const taxable = roundTax(gross - 50000 - Math.min(200000, interest) - ded80C - otherDeductions);
   let tax = slabTax(taxable, OLD_SLABS);
   if (taxable <= 500000) tax = Math.max(0, tax - 12500);
-  return Math.round(tax * (1 + CESS));
+  return roundTax(tax * (1 + CESS));
 }
 
 /** What the loan saves in tax in one year, and which regime leaves you better off. */
@@ -110,7 +151,8 @@ export function taxComparison(gross, { interest, principal, other80C = 0, otherD
   const oldWithLoan = taxOld(gross, { interest, principal, other80C, otherDeductions });
   const oldWithout = taxOld(gross, { other80C, otherDeductions });
   const newTax = taxNew(gross);
-  return { oldWithLoan, oldWithout, loanSaving: oldWithout - oldWithLoan, newTax, better: oldWithLoan < newTax ? 'old' : 'new', difference: Math.abs(newTax - oldWithLoan) };
+  const better = oldWithLoan === newTax ? 'tie' : oldWithLoan < newTax ? 'old' : 'new';
+  return { oldWithLoan, oldWithout, loanSaving: oldWithout - oldWithLoan, newTax, better, difference: Math.abs(newTax - oldWithLoan) };
 }
 
 // ---------------------------------------------------------------- rent vs buy
